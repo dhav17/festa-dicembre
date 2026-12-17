@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Torre di Libri</title>
+<link rel="stylesheet" href="torre.css">
+</head>
+<body>
+<a class="torna" href="../#/menu" aria-label="Torna alla festa">&larr; Festa</a>
+
+<canvas id="c"></canvas>
+<div id="hud" class="hide"><div id="score">0</div><div id="best"></div></div>
+<div id="pop"></div>
+
+<div id="menu" class="card">
+  <svg class="av" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="62" r="54" fill="#efe8ff"/>
+    <path d="M30 60c0-22 13-34 30-34s30 12 30 34v40c-6 6-14 8-20 6l-2-30H52l-2 30c-6 2-14 0-20-6z" fill="#f4c64e"/>
+    <circle cx="60" cy="62" r="20" fill="#ffe0c9"/>
+    <path d="M40 58c4-14 14-18 20-18s18 4 22 18c-10-2-18-7-22-12-4 6-12 10-20 12z" fill="#f7d36b"/>
+    <circle cx="53" cy="64" r="2.4" fill="#2b2340"/><circle cx="67" cy="64" r="2.4" fill="#2b2340"/>
+    <path d="M55 71q5 4 10 0" stroke="#2b2340" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="48" cy="70" r="3" fill="#ffb3a8" opacity=".7"/><circle cx="72" cy="70" r="3" fill="#ffb3a8" opacity=".7"/>
+    <path d="M60 22l32 12-32 12-32-12z" fill="#2b2340"/><rect x="48" y="38" width="24" height="8" rx="2" fill="#2b2340"/>
+    <path d="M88 35v18" stroke="#e8b64c" stroke-width="3"/><circle cx="88" cy="55" r="4" fill="#e8b64c"/>
+  </svg>
+  <h1>Torre di Libri</h1>
+  <p>Tocca lo schermo per far cadere il libro. Allinealo perfetto per fare combo.</p>
+  <button id="play">Gioca</button>
+  <button id="showLb" class="alt">Classifica</button>
+  <p class="small">Record solo su questo telefono: non contano per il podio.</p>
+</div>
+
+<div id="over" class="card hide">
+  <h2>Torre crollata!</h2>
+  <div class="big" id="final">0</div>
+  <p class="small" id="finalNote">libri impilati</p>
+  <form id="saveForm">
+    <input id="nick" maxlength="12" placeholder="Il tuo nickname" autocomplete="off" required>
+    <button type="submit">Salva in classifica</button>
+  </form>
+  <ol id="lb2"></ol>
+  <button id="again">Rigioca</button>
+  <button id="home" class="alt">Menu</button>
+</div>
+
+<div id="lbCard" class="card hide">
+  <h2>Classifica</h2>
+  <ol id="lb1"></ol>
+  <button id="lbBack">Indietro</button>
+</div>
+
+<script src="arcade.js"></script>
+<script src="torre.js"></script>
+</body>
+</html>

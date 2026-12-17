@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Regole di sicurezza: il browser carica codice, stili e font solo da questo sito
+       e parla solo con il server Apps Script di Google -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#121012">
+  <meta name="color-scheme" content="dark">
+  <title>Festa di laurea</title>
+  <link rel="preload" href="fonts/bodoni-moda-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Sfondo animato: luci bordeaux che si spostano lente (decorativo) -->
+  <div class="sfondo" aria-hidden="true">
+    <span class="bagliore b1"></span>
+    <span class="bagliore b2"></span>
+    <span class="bagliore b3"></span>
+    <span class="bagliore b4"></span>
+  </div>
+  <div id="carico" class="carico" aria-hidden="true"></div>
+  <main id="app" tabindex="-1"></main>
+  <div id="avviso" class="avviso" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Per giocare attiva JavaScript nel browser.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
