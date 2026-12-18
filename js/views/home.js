@@ -62,7 +62,7 @@ function build(me) {
         h('h2', { class: 'sezione' }, 'Arcade'),
         h('span', { class: 'sezione-nota' }, 'Fuori classifica')),
       h('div', { class: 'tessere' },
-        tile('arcade/bulldog.html', 'fulmine', 'Bulldog Samurai', 'Sali sulla pagoda e salva la principessa.'),
+        tile('arcade/bulldog.html', 'fulmine', 'Eren Samurai', 'Sali sulla pagoda e salva la principessa.'),
         tile('arcade/torre.html', 'ordine', 'Torre di libri', 'Impila i libri più in alto che puoi.'),
         tile('arcade/acchiappa.html', 'bersaglio', 'Eren acchiappa tutto', 'Palline e biscotti al volo, niente ciabatte.'),
         tile('arcade/coccole.html', 'stella', 'Coccole a Eren', 'Toccalo quando spunta. Il gatto no!'),
