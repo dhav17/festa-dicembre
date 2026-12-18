@@ -1,7 +1,7 @@
 // Schermata principale: la tua serata (posizione e confetti), giochi, medaglie e sezioni per la festeggiata
 import { h, confettoIcon } from '../dom.js';
 import { icon } from '../icons.js';
-import { state } from '../state.js';
+import { state, go } from '../state.js';
 import { framed, soundToggle } from '../shell.js';
 import { stagger, countUp } from '../motion.js';
 import { medalShelf, MEDALS } from '../medals.js';
@@ -29,9 +29,8 @@ function tile(href, iconName, title, desc, extra, cls = '') {
       h('span', { class: 'tessera-desc' }, desc)));
 }
 
-export async function viewHome() {
-  const me = await api.me(state.profile.token);
-  state.me = me;
+// Disegna la schermata con i dati del profilo che riceve
+function build(me) {
   const list = api.games();
 
   const pointsEl = h('span', { class: 'serata-num' }, '0');
@@ -64,7 +63,11 @@ export async function viewHome() {
         h('span', { class: 'sezione-nota' }, 'Fuori classifica')),
       h('div', { class: 'tessere' },
         tile('arcade/bulldog.html', 'fulmine', 'Bulldog Samurai', 'Sali sulla pagoda e salva la principessa.'),
-        tile('arcade/torre.html', 'ordine', 'Torre di libri', 'Impila i libri più in alto che puoi.')),
+        tile('arcade/torre.html', 'ordine', 'Torre di libri', 'Impila i libri più in alto che puoi.'),
+        tile('arcade/acchiappa.html', 'bersaglio', 'Eren acchiappa tutto', 'Palline e biscotti al volo, niente ciabatte.'),
+        tile('arcade/coccole.html', 'stella', 'Coccole a Eren', 'Toccalo quando spunta. Il gatto no!'),
+        tile('arcade/corsa.html', 'alloro', 'Corsa al traguardo', 'Salta libri e sveglie fino alla laurea.'),
+        tile('arcade/tocco.html', 'corona', 'Lancio del tocco', 'Lancia il cappello, Eren lo prende.')),
 
       h('div', { class: 'sezione-riga', 'data-entra': true },
         h('h2', { class: 'sezione' }, 'Medaglie'),
@@ -76,12 +79,36 @@ export async function viewHome() {
         tile('#/foto', 'foto', 'Caccia fotografica', 'Le foto le vedrà solo lei.'),
         tile('#/dediche', 'dedica', 'Una dedica', 'Due righe che le resteranno.'))));
 
+  return { node, pointsEl, rankEl };
+}
+
+// La schermata compare subito con i dati già noti; intanto si chiedono al server quelli nuovi
+// e, se sono cambiati (punti, posizione, giochi fatti), si ridisegna senza animazioni
+export async function viewHome() {
+  const prima = state.me || (state.me = await api.me(state.profile.token));
+  const view = build(prima);
+  let attiva = true;
+  let attuale = view.node;
   return {
-    node,
+    node: view.node,
     after() {
-      stagger(node);
-      countUp(pointsEl, 0, me.points, 1100);
-      countUp(rankEl, me.players, me.rank, 1100);
+      stagger(view.node);
+      countUp(view.pointsEl, 0, prima.points, 1100);
+      countUp(view.rankEl, prima.players, prima.rank, 1100);
+      api.me(state.profile.token).then((me) => {
+        const cambiato = JSON.stringify(me) !== JSON.stringify(state.me);
+        state.me = me;
+        if (!attiva || !cambiato || !attuale.isConnected) return;
+        const nuova = build(me);
+        nuova.pointsEl.textContent = String(me.points);
+        nuova.rankEl.textContent = String(me.rank);
+        attuale.replaceWith(nuova.node);
+        attuale = nuova.node;
+      }, (err) => {
+        // Profilo cancellato nel frattempo: si ricarica la schermata, che mostra il messaggio giusto
+        if (attiva && err && err.code === 'PROFILO_SCONOSCIUTO') { state.me = null; go('menu'); }
+      });
     },
+    cleanup() { attiva = false; },
   };
 }

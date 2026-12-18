@@ -1,0 +1,97 @@
+/* Tabellone per TV o proiettore (1920x1080 o 1280x720). Le misure crescono con lo schermo (vh, vw)
+   così si legge da lontano. Riusa i colori e il podio dell'app (style.css). */
+
+body.schermo { overflow: hidden; height: 100vh; }
+body.senza-puntatore, body.senza-puntatore * { cursor: none; }
+
+.tabellone { height: 100vh; display: grid; }
+
+/* ---------- accesso ---------- */
+.schermo-accesso {
+  align-self: center; justify-self: center;
+  width: min(440px, 92vw);
+  display: grid; gap: 10px;
+  padding: 32px;
+  border-radius: var(--r-l);
+  background: var(--superficie);
+  border: 1px solid var(--filo-bordeaux);
+}
+.schermo-accesso input {
+  font: inherit; color: var(--testo);
+  padding: 12px 14px; border-radius: var(--r-s);
+  background: var(--superficie-2); border: 1px solid var(--linea-forte);
+}
+.schermo-accesso label { font-weight: 700; margin-top: 6px; }
+
+/* ---------- diretta ---------- */
+.t-diretta {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 3.5vh 4vw 2.5vh;
+  min-height: 0;
+}
+.t-testa { text-align: center; }
+.t-testa .occhiello { margin: 0; font-size: 2vh; letter-spacing: .18em; text-transform: uppercase; color: var(--champagne); }
+.t-titolo { margin: .2vh 0 0; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 7vh; line-height: 1.05; }
+.t-diretta-segno { margin: .6vh 0 0; display: inline-flex; align-items: center; gap: .6em; font-size: 1.8vh; font-weight: 700; color: var(--testo-2); }
+.t-puntino { width: 1.1vh; height: 1.1vh; border-radius: 50%; background: var(--bordeaux-accento); animation: pulsa 1.6s ease-in-out infinite; }
+@keyframes pulsa { 50% { opacity: .3; transform: scale(.7); } }
+
+.t-corpo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4vw; align-items: center; min-height: 0; }
+.t-corpo-solo { grid-template-columns: 1fr; justify-items: center; }
+.t-sinistra { display: grid; align-content: center; }
+
+/* Podio ingrandito per lo schermo */
+.t-podio { margin: 0; gap: 1.6vw; width: 100%; }
+.t-corpo-solo .t-podio { width: min(1100px, 70vw); }
+.t-podio .podio-nome { font-size: 3vh; }
+.t-podio .podio-punti { font-size: 2.6vh; }
+.t-podio .podio-corona .icona { width: 6vh; height: 6vh; }
+.t-podio .avatar-podio { width: 15vh; height: 15vh; font-size: 15vh; }
+.t-podio .posto-1 .avatar-podio { width: 20vh; height: 20vh; font-size: 20vh; }
+.t-podio .avatar-iniziali span { font-size: .38em; }
+.t-podio .posto-1 .podio-base { height: 22vh; }
+.t-podio .posto-2 .podio-base { height: 16vh; }
+.t-podio .posto-3 .podio-base { height: 12vh; }
+.t-podio .podio-numero { font-size: 5vh; }
+.t-podio .podio-posto.vuoto .podio-base { opacity: .45; }
+.t-podio.fermo .podio-base { animation: none; }
+
+.t-vuoto { text-align: center; color: var(--testo-2); font-size: 2.2vh; margin: 2vh 0 0; }
+
+/* Elenco dalla 4ª posizione */
+.t-elenco { gap: 1vh; align-content: center; }
+.t-elenco li { grid-template-columns: 3ch 5.4vh 1fr auto; gap: 1.4vw; padding: .8vh 1.6vw; border-radius: var(--r-l); }
+.t-elenco .avatar-m { width: 5.4vh; height: 5.4vh; font-size: 5.4vh; }
+.t-elenco .avatar-iniziali.avatar-m span { font-size: 2vh; }
+.t-elenco .pos { font-size: 3vh; }
+.t-elenco .nome { font-size: 2.7vh; }
+.t-elenco .punti { font-size: 2.6vh; }
+.t-elenco .icona-confetto { width: 2.4vh; height: auto; }
+.t-elenco[data-altri]:not([data-altri=""])::after { content: attr(data-altri); text-align: center; color: var(--testo-3); font-size: 2vh; }
+
+.t-piede { display: flex; justify-content: space-between; align-items: center; gap: 2vw; color: var(--testo-2); font-size: 2vh; padding-top: 2vh; border-top: 1px solid var(--linea); }
+.t-piede > span:first-child { font-weight: 700; color: var(--testo); }
+.t-stato { margin: 0; color: var(--testo-3); }
+.t-stato.problema { color: var(--errore); }
+
+/* ---------- premiazione ---------- */
+.t-premio {
+  align-self: center; justify-self: center;
+  display: flex; flex-direction: column; align-items: center; gap: 2.4vh;
+  text-align: center;
+  animation: entraPremio .9s var(--molla) both;
+}
+@keyframes entraPremio { from { opacity: 0; transform: translateY(4vh) scale(.92); } }
+.t-premio .occhiello { margin: 0; font-size: 3.4vh; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne); }
+.avatar-premio { width: 36vh; height: 36vh; font-size: 36vh; box-shadow: 0 0 0 3px var(--anello-podio), 0 0 0 12px rgb(220 189 134 / 0.12), 0 30px 70px -30px rgb(0 0 0 / 0.95); }
+.avatar-premio.avatar-iniziali span { font-size: .36em; }
+.t-premio-nome { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 10vh; line-height: 1.05; }
+.t-premio-punti { margin: 0; display: inline-flex; align-items: center; gap: .5em; font-size: 4vh; font-weight: 800; color: var(--champagne); }
+.t-premio-punti .icona-confetto { width: 4vh; height: auto; }
+.t-suggerimento { margin: 2vh 0 0; font-size: 1.6vh; color: var(--testo-3); }
+body.senza-puntatore .t-suggerimento { opacity: 0; transition: opacity .6s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-premio, .t-puntino { animation: none; }
+}

@@ -51,9 +51,27 @@ function errorView(err) {
 async function load(page, arg) {
   // Senza profilo si vede solo l'ingresso; con il profilo non ci si torna
   if (!state.profile) return viewOnboarding();
-  if (!state.config) state.config = await api.getConfig();
-  // Serve il profilo per avatar e contatore nella barra in alto di ogni schermata
-  if (!state.me) state.me = await api.me(state.profile.token);
+  // Tornando da un arcade la pagina riparte da zero: si riusano i dati di poco fa
+  // (salvati in questa scheda) e si aggiornano in sottofondo
+  if (!state.config && !state.me) {
+    const config = api.configSalvata();
+    const me = meSalvato();
+    if (config && me) {
+      state.config = config;
+      state.me = me;
+      api.getConfig().then((c) => { state.config = c; }, () => {});
+    }
+  }
+  // Configurazione e profilo (per avatar e contatore nella barra in alto) si chiedono
+  // al server insieme, non uno dopo l'altro: si risparmia un'attesa intera
+  if (!state.config || !state.me) {
+    const [config, me] = await Promise.all([
+      state.config || api.getConfig(),
+      state.me || api.me(state.profile.token),
+    ]);
+    state.config = config;
+    state.me = me;
+  }
   switch (page) {
     case 'menu': return viewHome();
     case 'gioco': return viewGame(arg);
@@ -65,6 +83,21 @@ async function load(page, arg) {
     default: go('menu'); return null;
   }
 }
+
+// Profilo dal server tenuto per questa scheda del browser, solo se è dello stesso invitato
+const ME_KEY = 'laurea.io';
+function meSalvato() {
+  try {
+    const x = JSON.parse(sessionStorage.getItem(ME_KEY) || 'null');
+    return x && x.token === state.profile.token && x.me ? x.me : null;
+  } catch { return null; }
+}
+// Si salva quando si lascia la pagina (per esempio aprendo un arcade)
+window.addEventListener('pagehide', () => {
+  try {
+    if (state.profile && state.me) sessionStorage.setItem(ME_KEY, JSON.stringify({ token: state.profile.token, me: state.me }));
+  } catch { /* memoria bloccata o piena */ }
+});
 
 async function route() {
   const id = ++routeId;

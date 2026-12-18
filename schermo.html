@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Stesse regole di sicurezza dell'app: codice e stili solo da questo sito, dati solo dal server Google -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#121012">
+  <meta name="color-scheme" content="dark">
+  <title>Classifica - schermo</title>
+  <link rel="preload" href="fonts/bodoni-moda-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/schermo.css">
+</head>
+<body class="schermo">
+  <!-- Pagina da aprire sul portatile collegato a TV o proiettore: classifica in diretta e premiazione -->
+  <div class="sfondo" aria-hidden="true">
+    <span class="bagliore b1"></span>
+    <span class="bagliore b2"></span>
+    <span class="bagliore b3"></span>
+    <span class="bagliore b4"></span>
+  </div>
+  <main id="tabellone" class="tabellone"></main>
+  <noscript><p class="noscript">Serve JavaScript.</p></noscript>
+  <script type="module" src="js/schermo.js"></script>
+</body>
+</html>

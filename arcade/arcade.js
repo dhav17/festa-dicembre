@@ -7,7 +7,7 @@
     if (p && typeof p.name === 'string') nome = p.name.trim().slice(0, 12);
   } catch (e) { /* profilo assente o rovinato */ }
   if (!nome) return;
-  ['bs-nick', 'tdl-nick'].forEach(function (k) {
+  ['bs-nick', 'tdl-nick', 'arc-nick'].forEach(function (k) {
     try { if (!localStorage.getItem(k)) localStorage.setItem(k, nome); } catch (e) { /* memoria bloccata */ }
   });
 })();

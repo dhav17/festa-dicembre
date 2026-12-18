@@ -63,11 +63,27 @@ async function call(azione, dati = {}, sicura = true) {
 
 let cache = { games: [], challenges: [] };
 
+function usaConfig(c) {
+  cache = { games: c.games || [], challenges: c.challenges || [] };
+  // ordine = c'è il gioco "In ordine di età" (il server lo dice se la cartella delle foto esiste)
+  return { nome: c.nome, corso: c.corso, data: c.data, ordine: !!c.ordine };
+}
+
 export async function getConfig() {
   if (finto) return finto.getConfig();
   const c = await call('config');
-  cache = { games: c.games || [], challenges: c.challenges || [] };
-  return { nome: c.nome, corso: c.corso, data: c.data };
+  // Copia per questa scheda del browser: tornando da un arcade la pagina riparte subito
+  try { sessionStorage.setItem('laurea.config', JSON.stringify(c)); } catch { /* memoria bloccata */ }
+  return usaConfig(c);
+}
+
+// Configurazione già scaricata in questa scheda (null se non c'è): non chiede niente al server
+export function configSalvata() {
+  if (finto) return null;
+  try {
+    const c = JSON.parse(sessionStorage.getItem('laurea.config') || 'null');
+    return c && Array.isArray(c.games) ? usaConfig(c) : null;
+  } catch { return null; }
 }
 
 // Disponibili dopo getConfig (l'app la chiama sempre prima di mostrare giochi e foto)
@@ -134,9 +150,22 @@ async function completaFoto(token, rows) {
     : r));
 }
 
-export async function leaderboard(token) {
+// Con onFoto la classifica arriva subito, con le foto già in memoria (le altre con le iniziali);
+// le foto mancanti si chiedono dopo e onFoto riceve la classifica completa.
+// Senza onFoto si aspetta tutto, come prima (lo usa lo schermo della sala).
+export async function leaderboard(token, onFoto) {
   if (finto) return finto.leaderboard(token);
-  return completaFoto(token, await call('classifica', { token }));
+  const rows = await call('classifica', { token });
+  if (!onFoto) return completaFoto(token, rows);
+  const mancano = rows.some((r) => r.avatar && r.avatar.type === 'foto' && fotoProfili.get(r.id)?.v !== r.avatar.v);
+  if (mancano) completaFoto(token, rows).then(onFoto, () => {});
+  return conFotoNote(rows);
+}
+
+function conFotoNote(rows) {
+  return rows.map((r) => (r.avatar && r.avatar.type === 'foto'
+    ? { ...r, avatar: { type: 'foto', data: fotoProfili.get(r.id)?.v === r.avatar.v ? fotoProfili.get(r.id).data : '' } }
+    : r));
 }
 
 // ---------- Gioco: foto in ordine di età ----------

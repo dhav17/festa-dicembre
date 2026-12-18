@@ -8,6 +8,9 @@ import { stagger, flip, motionOk } from '../motion.js';
 import * as api from '../api.js';
 
 const REFRESH_MS = 15000;
+// Ultima classifica vista: tornando su questa scheda compare subito e poi si aggiorna
+let ultime = null;
+let ultimeDi = null; // token del profilo a cui appartiene (sullo stesso telefono si può cambiare profilo)
 
 function podiumStep(row, place) {
   if (!row) return h('div', { class: `podio-posto posto-${place} vuoto` });
@@ -28,12 +31,18 @@ function listRow(row, pos) {
 }
 
 export async function viewLeaderboard() {
-  const first = await api.leaderboard(state.profile.token);
+  let observer;
+  let node = null;
+  if (ultimeDi !== state.profile.token) ultime = null;
+  ultimeDi = state.profile.token;
+  // La prima volta si aspetta il server; le volte dopo si mostra subito l'ultima classifica
+  const giaVista = !!ultime;
+  const first = ultime || await api.leaderboard(state.profile.token, (rows) => aggiorna(rows));
+  ultime = first;
   const podium = h('div', { class: 'podio' });
   const list = h('ol', { class: 'classifica', start: 4 });
   const mine = h('div', { class: 'mia-posizione', 'aria-live': 'polite' });
   const note = h('p', { class: 'aiuto centrato' }, 'Si aggiorna da sola ogni 15 secondi.');
-  let observer;
 
   function fill(rows) {
     podium.replaceChildren(podiumStep(rows[1], 2), podiumStep(rows[0], 1), podiumStep(rows[2], 3));
@@ -55,14 +64,20 @@ export async function viewLeaderboard() {
 
   fill(first);
 
-  const node = framed('classifica', 'Classifica',
+  node = framed('classifica', 'Classifica',
     h('section', { class: 'pagina' }, podium, list, note),
     mine);
 
+  // Le foto profilo arrivano dopo la classifica: quando ci sono si ridisegna
+  function aggiorna(rows) {
+    ultime = rows;
+    if (node) flip(node, () => fill(rows));
+  }
+
   async function refresh() {
     try {
-      const rows = await api.leaderboard(state.profile.token);
-      flip(node, () => fill(rows));
+      const rows = await api.leaderboard(state.profile.token, aggiorna);
+      aggiorna(rows);
       note.textContent = 'Si aggiorna da sola ogni 15 secondi.';
     } catch (err) {
       note.textContent = errorText(err);
@@ -77,6 +92,7 @@ export async function viewLeaderboard() {
       list.querySelectorAll('li').forEach((li) => li.setAttribute('data-entra', ''));
       stagger(list, 40);
       timer = setInterval(refresh, REFRESH_MS);
+      if (giaVista) refresh();
     },
     cleanup() { clearInterval(timer); observer?.disconnect(); },
   };
