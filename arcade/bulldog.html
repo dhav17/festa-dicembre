@@ -20,7 +20,12 @@
       <div class="stars"><canvas id="tDog" width="28" height="24" class="st1"></canvas><canvas id="tPri" width="20" height="30" class="st2"></canvas></div>
       <h1>Bulldog Samurai</h1>
       <p>La principessa è prigioniera in cima alla pagoda. Sali, schiva i nemici e salvala!</p>
-      <div class="row"><button class="btn" id="play">Gioca</button><button class="btn alt" id="showLb">Classifica</button></div>
+      <div class="legenda">
+        <div class="riga si">Prendi i biscotti a forma di osso</div>
+        <div class="riga no">Evita libri e fogli, o colpiscili con la katana</div>
+        <div class="riga">Frecce: muoviti · Salto (2 volte: doppio salto) · Katana</div>
+      </div>
+      <div class="row"><button class="btn alt" id="showLb">Classifica</button><button class="btn" id="play">Gioca</button></div>
       <p class="small">Record solo su questo telefono · non contano per il podio</p>
     </div>
     <div id="win" class="card hide">
@@ -28,7 +33,7 @@
       <div class="stat" id="stats"></div>
       <form id="saveForm" class="row"><input id="nick" maxlength="12" placeholder="Nickname" autocomplete="off" required><button class="btn" type="submit">Salva</button></form>
       <ol id="lbWin"></ol>
-      <div class="row"><button class="btn" id="again">Rigioca</button><button class="btn alt" id="menu">Menu</button></div>
+      <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Rigioca</button></div>
     </div>
     <div id="lb" class="card hide">
       <h2>Classifica</h2>

@@ -320,9 +320,10 @@ function draw(){
   // petali
   g.fillStyle='#ffc2d6';for(const p of petals){p.x+=p.s*.35;p.y+=p.s*.5;if(p.y>VH)p.y=-2;if(p.x>VW)p.x=-2;g.fillRect(Math.round(p.x+Math.sin(t*2+p.s*9)*3),Math.round(p.y),2,1)}
   // HUD
-  g.fillStyle='rgba(14,10,28,.55)';g.fillRect(2,2,72,23);
-  for(let i=0;i<3;i++)g.drawImage(i<P.hp?HEART:HEART0,5+i*11,5);
-  g.drawImage(BONE,5,15);text('x'+got+'/'+totalB,18,16,'#fdf6ea');
+  // sotto il tasto "Festa" in alto a sinistra
+  g.fillStyle='rgba(14,10,28,.55)';g.fillRect(2,30,72,23);
+  for(let i=0;i<3;i++)g.drawImage(i<P.hp?HEART:HEART0,5+i*11,33);
+  g.drawImage(BONE,5,43);text('x'+got+'/'+totalB,18,44,'#fdf6ea');
   const m=Math.floor(time/60),s=Math.floor(time%60);g.fillStyle='rgba(14,10,28,.55)';g.fillRect(VW/2-14,2,28,10);text(m+':'+String(s).padStart(2,'0'),VW/2-9,4,'#fdf6ea');
   if(state==='dead'){g.fillStyle='rgba(216,65,75,.25)';g.fillRect(0,0,VW,VH)}
   sc.imageSmoothingEnabled=false;sc.drawImage(buf,0,0,VW,VH,0,0,scr.width,scr.height);

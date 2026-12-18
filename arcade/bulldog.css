@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;background:#0e0a1c;overflow:hidden;font-family:ui
 #bA{background:var(--lac)}#bA.on{background:#b5313b}
 #bB{background:#2f6aa8;margin-top:28px}#bB.on{background:#25558a}
 .lab{display:block;font-size:8px;color:#bfb3e6;text-align:center;margin-top:6px}
-#mute{position:absolute;top:calc(6px + env(safe-area-inset-top));right:6px;width:44px;height:44px;border:0;border-radius:12px;background:rgba(14,10,28,.55);display:grid;place-items:center;z-index:2}
+#mute{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;box-sizing:border-box;padding:0;margin:0;width:44px;height:44px;border:0;border-radius:14px;background:rgba(14,10,28,.55);display:grid;place-items:center;z-index:4}
 #mute svg{width:22px;height:22px}
 .card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:rgba(14,10,28,.78);z-index:3}
 .hide{display:none!important}
@@ -43,5 +43,8 @@ li.me{background:#6b4a14}
 .st1{width:112px;height:96px}
 .st2{width:80px;height:120px}
 .torna{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;z-index:10;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:12px;text-decoration:none;font-size:12px}
-.torna{background:rgba(14,10,28,.6);color:#fdf6ea;font-family:inherit}
-.torna{left:auto;right:56px}
+.torna{background:rgba(255,255,255,.88);color:#5638d6;font-family:system-ui,sans-serif;font-weight:700;font-size:15px;top:max(10px,env(safe-area-inset-top));left:10px;padding:0 16px;border-radius:14px}
+.legenda{display:grid;gap:6px;width:min(300px,86vw)}
+.riga{font-size:9px;line-height:1.6;padding:6px 8px;border-radius:8px;background:rgba(58,45,99,.7);color:#e6dcff}
+.riga.si{background:rgba(70,140,80,.55);color:#e9ffe9}
+.riga.no{background:rgba(216,65,75,.45);color:#ffe9ec}

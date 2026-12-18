@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-lei="laureata">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -7,6 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Corsa al traguardo</title>
+<link rel="preload" href="../fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="mini.css">
 </head>
 <body>
@@ -14,29 +15,35 @@
 <div id="wrap">
   <div id="view">
     <canvas id="screen"></canvas>
-    <button id="mute" aria-label="Suoni sì o no"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#fdf6ea" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="3" fill="#fdf6ea"/><circle cx="17" cy="16" r="3" fill="#fdf6ea"/><path id="muteX" d="M3 3l18 18" stroke="#d8414b" stroke-width="2.5" class="hide"/></svg></button>
+    <button id="mute" type="button" aria-label="Suoni sì o no"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#5638d6" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="3" fill="#5638d6"/><circle cx="17" cy="16" r="3" fill="#5638d6"/><path id="muteX" d="M3 3l18 18" stroke="#d8414b" stroke-width="2.5" class="hide"/></svg></button>
     <div id="title" class="card">
-      <div class="stars"><canvas id="tA" width="28" height="24" class="cv1"></canvas><canvas id="tB" width="20" height="30" class="cv2"></canvas></div>
+      <div class="figure"><span data-fig="corsa1" data-k="2"></span><span data-fig="lei:corsa1" data-k="2"></span></div>
       <h1>Corsa al traguardo</h1>
-      <p>Lei corre verso la laurea con Eren dietro. Tocca per saltare libri e sveglie, tocca di nuovo in aria per il doppio salto.</p>
-      <div class="row"><button class="btn" id="play">Gioca</button><button class="btn alt" id="showLb">Classifica</button></div>
-      <p class="small">Record solo su questo telefono · non contano per il podio</p>
+      <p>Lei corre verso la laurea, Eren la segue. Più strada fai, più punti.</p>
+      <div class="legenda"><div class="riga si"><span class="tag">Prendi</span><span class="ico"><span data-fig="osso" data-k="2.4"></span><span data-fig="bandiera" data-k="1.5"></span></span></div><div class="riga no"><span class="tag">Salta</span><span class="ico"><span data-fig="libro1" data-k="2.4"></span><span data-fig="sveglia" data-k="2.4"></span></span></div></div>
+      <div class="come">👆 Tocca per saltare, tocca ancora in aria per il doppio salto</div>
+      
+      <div class="row"><button id="showLb" class="alt" type="button">Classifica</button><button id="play" type="button">Gioca</button></div>
+      <p class="small">Record solo su questo telefono: non contano per il podio.</p>
     </div>
     <div id="over" class="card hide">
       <h2 id="overTitle">Partita finita!</h2>
       <div class="big" id="final">0</div>
-      <form id="saveForm" class="row"><input id="nick" maxlength="12" placeholder="Nickname" autocomplete="off" required><button class="btn" type="submit">Salva</button></form>
+      <p class="small">punti</p>
+      <form id="saveForm"><input id="nick" maxlength="12" placeholder="Il tuo nome" autocomplete="off" required><button type="submit">Salva in classifica</button></form>
       <ol id="lbOver"></ol>
-      <div class="row"><button class="btn" id="again">Rigioca</button><button class="btn alt" id="menu">Menu</button></div>
+      <div class="row"><button id="menu" class="alt" type="button">Menu</button><button id="again" type="button">Rigioca</button></div>
     </div>
     <div id="lb" class="card hide">
       <h2>Classifica</h2>
       <ol id="lbList"></ol>
-      <button class="btn" id="lbBack">Indietro</button>
+      <div class="row"><button id="lbBack" type="button">Indietro</button></div>
     </div>
   </div>
 </div>
 <script src="arcade.js"></script>
+<script src="disegni.js"></script>
+<script src="scene.js"></script>
 <script src="pixel.js"></script>
 <script src="corsa.js"></script>
 </body>

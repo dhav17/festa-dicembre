@@ -1,91 +1,101 @@
-// Arcade "Eren acchiappa tutto": lei lancia palline e biscotti dal balcone, il bulldog li prende al volo.
-// Si trascina il dito per spostarlo. Le ciabatte tolgono un cuore, come un oggetto buono che cade.
+// Arcade "Eren acchiappa tutto": lei lancia palline e ossi dal balcone, Eren li prende al volo.
+// Si trascina il dito per spostarlo. Le ciabatte tolgono un cuore, come una palla o un osso che cade.
 (function () {
 'use strict';
-const P = window.PX, C = P.C;
-const DOG = P.dogSet(), DOGL = P.dogSet(true), GIRL = [P.girl(false), P.girl(true)];
-let eren, lei, items, pops, hp, score, next, inv, shake;
+const P = window.PX, D = P.D;
+let eren, lei, items, hp, score, next, inv, shake, combo;
+const pops = P.pops(), conf = P.confetti();
+const groundY = (a) => a.VH - 40;
+const BALCONE = 70; // altezza del pavimento del balcone
 
 function reset(a) {
-  eren = { x: a.VW / 2 - 14, tx: a.VW / 2 - 14, face: 1, run: 0, happy: 0 };
-  lei = { x: a.VW / 2 - 10, tx: a.VW / 2, throwT: 0 };
-  items = []; pops = []; hp = 3; score = 0; next = 1; inv = 0; shake = 0;
+  eren = { x: a.VW / 2 - 18, tx: a.VW / 2 - 18, face: 1, run: 0, happy: 0 };
+  lei = { x: a.VW / 2 - 12, tx: a.VW / 2 - 12, throwT: 0 };
+  items = []; hp = 3; score = 0; next = 1.2; inv = 0; shake = 0; combo = 0; pops.clear(); conf.clear();
 }
-const groundY = (a) => a.VH - 26;
 function throwItem(a) {
-  const level = Math.min(1, score / 60);
-  const r = Math.random();
-  const kind = r < 0.18 + level * 0.14 ? 'ciabatta' : r < 0.55 ? 'osso' : 'palla';
-  const img = kind === 'osso' ? P.BONE : kind === 'palla' ? P.BALL : P.SLIPPER;
-  items.push({ kind, img, x: lei.x + 6, y: 40, vx: (Math.random() - 0.5) * (30 + level * 40), vy: -40 - Math.random() * 30, rot: 0 });
-  lei.throwT = 0.25; P.SFX.throw();
-  next = Math.max(0.45, 1.25 - level * 0.75) * (0.7 + Math.random() * 0.6);
-  lei.tx = 10 + Math.random() * (a.VW - 40);
+  const level = Math.min(1, score / 50), r = Math.random();
+  const kind = r < 0.16 + level * 0.16 ? 'ciabatta' : r < 0.55 ? 'osso' : 'palla';
+  items.push({ kind, img: D.O[kind], x: lei.x + 10, y: BALCONE - 30, vx: (Math.random() - 0.5) * (30 + level * 40), vy: -50 - Math.random() * 30, rot: 0, spin: (Math.random() - 0.5) * 8 });
+  lei.throwT = 0.3; P.SFX.throw();
+  next = Math.max(0.5, 1.3 - level * 0.75) * (0.7 + Math.random() * 0.6);
+  lei.tx = 6 + Math.random() * (a.VW - 40);
 }
-function pop(x, y, txt, col) { pops.push({ x, y, txt, col, l: 0.9 }); }
 
 function step(a, dt) {
+  const gy = groundY(a);
   if (a.state === 'play') {
-    if (a.ptr.down) eren.tx = a.ptr.x - 14;
-    const dx = eren.tx - eren.x, sp = Math.max(-170, Math.min(170, dx * 9));
-    eren.x = Math.max(-4, Math.min(a.VW - 24, eren.x + sp * dt));
-    if (Math.abs(sp) > 8) { eren.face = sp > 0 ? 1 : -1; eren.run += dt; }
+    if (a.ptr.down) eren.tx = a.ptr.x - D.EREN.fermo.w / 2;
+    const dx = eren.tx - eren.x, sp = Math.max(-180, Math.min(180, dx * 10));
+    eren.x = Math.max(-8, Math.min(a.VW - D.EREN.fermo.w + 8, eren.x + sp * dt));
+    if (Math.abs(sp) > 10) { eren.face = sp > 0 ? 1 : -1; eren.run += dt; }
     lei.x += Math.max(-60, Math.min(60, (lei.tx - lei.x) * 3)) * dt;
     next -= dt; if (next <= 0) throwItem(a);
   }
   lei.throwT = Math.max(0, lei.throwT - dt); eren.happy = Math.max(0, eren.happy - dt);
   inv = Math.max(0, inv - dt); shake = Math.max(0, shake - dt);
-  const gy = groundY(a), g = 70 + Math.min(1, score / 60) * 50;
+  const grav = 80 + Math.min(1, score / 50) * 50;
   for (const it of items) {
-    it.vy += g * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += dt * 6;
-    if (it.x < 0) { it.x = 0; it.vx = Math.abs(it.vx); } if (it.x > a.VW - 12) { it.x = a.VW - 12; it.vx = -Math.abs(it.vx); }
-    const cx = it.x + it.img.width / 2, cy = it.y + it.img.height / 2;
-    // bocca del cane: la testa è verso il lato in cui guarda
-    const hx = eren.face > 0 ? eren.x + 20 : eren.x + 8, hy = gy - 16;
-    if (a.state === 'play' && !it.done && Math.abs(cx - hx) < 12 && cy > hy - 8 && cy < hy + 12) {
+    it.vy += grav * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.spin * dt;
+    if (it.x < 0) { it.x = 0; it.vx = Math.abs(it.vx); } if (it.x > a.VW - it.img.w) { it.x = a.VW - it.img.w; it.vx = -Math.abs(it.vx); }
+    const cx = it.x + it.img.w / 2, cy = it.y + it.img.h / 2;
+    const EW = D.EREN.fermo.w, EH = D.EREN.fermo.h;
+    const mx = eren.face > 0 ? eren.x + EW * 0.82 : eren.x + EW * 0.18, my = gy - EH * 0.55; // bocca di Eren
+    if (a.state === 'play' && !it.done && Math.abs(cx - mx) < 15 && cy > my - 14 && cy < my + 12) {
       it.done = true;
-      if (it.kind === 'ciabatta') { hp--; inv = 1; shake = 0.25; P.SFX.hurt(); P.vibra(60); pop(cx, cy, '-', C.R1); }
-      else { const v = it.kind === 'osso' ? 2 : 1; score += v; eren.happy = 0.4; (v > 1 ? P.SFX.big : P.SFX.pick)(); pop(cx, cy, '+' + v, '#fff3a8'); }
-    } else if (!it.done && cy > gy) {
+      if (it.kind === 'ciabatta') { hp--; combo = 0; inv = 1; shake = 0.3; P.SFX.hurt(); P.vibra(60); pops.add(cx, cy - 6, 'Ahi!', '#ff5a6e'); }
+      else {
+        combo++; const v = (it.kind === 'osso' ? 2 : 1) * (combo >= 8 ? 2 : 1); score += v; eren.happy = 0.45;
+        (v > 1 ? P.SFX.big : P.SFX.pick)(); pops.add(cx, cy - 6, '+' + v, '#fff3a8');
+        if (combo % 8 === 0) { conf.burst(cx, cy); pops.add(a.VW / 2, a.VH * 0.35, 'Punti doppi!', '#fff3a8'); }
+      }
+    } else if (!it.done && cy > gy + 4) {
       it.done = true;
-      if (a.state === 'play' && it.kind !== 'ciabatta') { hp--; inv = 1; shake = 0.2; P.SFX.hurt(); P.vibra(40); pop(cx, gy - 6, '-', C.R1); }
+      if (a.state === 'play' && it.kind !== 'ciabatta') { hp--; combo = 0; inv = 1; shake = 0.25; P.SFX.hurt(); P.vibra(40); pops.add(cx, gy - 6, 'Caduto!', '#ff5a6e'); }
     }
   }
   items = items.filter((it) => !it.done);
-  for (const p of pops) { p.l -= dt; p.y -= 18 * dt; } pops = pops.filter((p) => p.l > 0);
+  pops.step(dt); conf.step(dt);
   if (a.state === 'play' && hp <= 0) { P.SFX.over(); a.end(score, 'Che scorpacciata!'); }
 }
 
 function draw(a) {
-  const g = a.g, gy = groundY(a), sx = shake > 0 ? (Math.random() - 0.5) * 3 : 0;
-  g.save(); g.translate(Math.round(sx), 0);
-  P.sky(g, a.VW, a.VH, '#ffb59a', '#ffe7c4');
-  // finestre e muro di casa
-  g.fillStyle = '#e9c9b0'; g.fillRect(0, 60, a.VW, gy - 60);
-  for (let x = 14; x < a.VW; x += 56) { g.fillStyle = '#8fc7ef'; g.fillRect(x, 90, 26, 34); g.fillStyle = '#fdf6ea'; g.fillRect(x + 12, 90, 2, 34); g.fillRect(x, 106, 26, 2); }
-  // balcone in alto
-  g.fillStyle = '#7a4a3a'; g.fillRect(0, 58, a.VW, 4);
-  for (let x = 2; x < a.VW; x += 8) { g.fillStyle = '#5c3529'; g.fillRect(x, 48, 2, 10); }
-  g.fillStyle = '#8a5a3c'; g.fillRect(0, 46, a.VW, 3);
-  P.blit(g, GIRL[lei.throwT > 0 ? 1 : 0], lei.x, 28 + (lei.throwT > 0 ? -1 : 0));
-  // pavimento
-  g.fillStyle = '#b07a4f'; g.fillRect(0, gy, a.VW, a.VH - gy);
-  g.fillStyle = '#9a6740'; for (let x = 0; x < a.VW; x += 24) g.fillRect(x, gy, 1, a.VH - gy);
+  const g = a.g, gy = groundY(a), W = a.VW;
+  g.save(); if (shake > 0) g.translate((Math.random() - 0.5) * 3, 0);
+  P.sky(g, W, a.VH, '#a9cdf2', '#fde8ef');
+  // nuvole
+  g.fillStyle = 'rgba(255,255,255,.9)';
+  for (let i = 0; i < 3; i++) { const x = ((i * 80 + a.t * 6) % (W + 60)) - 40, y = 20 + i * 14; g.beginPath(); g.ellipse(x, y, 16, 6, 0, 0, 7); g.ellipse(x + 10, y - 4, 10, 6, 0, 0, 7); g.fill(); }
+  // castello con balcone, giardino all'italiana e cancellata
+  const casaFine = Math.min(gy - 60, BALCONE + 80);
+  P.put(g, D.SC.castello, 0, BALCONE - 70);
+  for (let x = 0; x < W; x += 20) { g.fillStyle = (x / 20) % 2 ? '#bfe0b2' : '#c9e7bd'; g.fillRect(x, casaFine, 20, gy - casaFine); }
+  g.fillStyle = '#e9dcc8'; g.fillRect(0, casaFine, W, 4);
+  // vialetto di ghiaia con fontana al centro del giardino
+  const midY = (casaFine + gy - 50) / 2;
+  g.fillStyle = '#efe3d0'; g.beginPath(); g.ellipse(W / 2, midY + 20, 50, 12, 0, 0, 7); g.fill(); g.fillRect(W / 2 - 8, casaFine, 16, midY - casaFine + 10);
+  P.put(g, D.SC.fontana, W / 2 - 32, midY - 20);
+  P.put(g, D.SC.giardino, 0, gy - 70);
+  P.put(g, D.LEI[lei.throwT > 0 ? 'lancio' : 'ferma'], lei.x, BALCONE - 40);
+  P.put(g, D.SC.balaustra, 0, BALCONE - 16);
+  // prato all'inglese a strisce
+  for (let x = 0; x < W; x += 20) { g.fillStyle = (x / 20) % 2 ? '#7cc96f' : '#88d17a'; g.fillRect(x, gy - 2, 20, a.VH - gy + 2); }
+  g.fillStyle = 'rgba(63,138,78,.35)'; g.fillRect(0, gy - 2, W, 2);
   for (const it of items) {
-    g.save(); g.translate(Math.round(it.x + it.img.width / 2), Math.round(it.y + it.img.height / 2));
-    g.rotate(it.kind === 'palla' ? 0 : Math.sin(it.rot) * 0.6); g.drawImage(it.img, -Math.round(it.img.width / 2), -Math.round(it.img.height / 2)); g.restore();
+    g.save(); g.translate(it.x + it.img.w / 2, it.y + it.img.h / 2); g.rotate(it.rot); P.put(g, it.img, -it.img.w / 2, -it.img.h / 2); g.restore();
+    // ombra che indica dove cade
+    const k = Math.max(0, Math.min(1, it.y / gy)); g.fillStyle = `rgba(0,0,0,${0.08 + k * 0.12})`; g.beginPath(); g.ellipse(it.x + it.img.w / 2, gy + 2, 3 + k * 4, 1.5, 0, 0, 7); g.fill();
   }
   if (!(inv > 0 && Math.floor(a.t * 16) % 2)) {
-    const S = eren.face < 0 ? DOGL : DOG;
-    const fr = eren.happy > 0 ? S.happy[Math.floor(a.t * 8) % 2] : Math.abs(eren.tx - eren.x) > 2 && a.state === 'play' ? S.run[Math.floor(eren.run * 12) % 4] : S.idle[Math.floor(a.t * 2) % 2];
-    P.blit(g, fr, eren.x, gy - 22, eren.face < 0);
+    const set = eren.face < 0 ? D.ERENL : D.EREN, moving = a.state === 'play' && Math.abs(eren.tx - eren.x) > 2;
+    const pose = eren.happy > 0 ? (Math.floor(a.t * 8) % 2 ? 'felice' : 'felice2') : moving ? (Math.floor(eren.run * 10) % 2 ? 'corsa1' : 'corsa2') : (Math.floor(a.t * 2) % 2 ? 'fermo' : 'fermo2');
+    P.put(g, set[pose], eren.x, gy - set[pose].h + 4, eren.face < 0);
   }
-  for (const p of pops) { g.globalAlpha = Math.min(1, p.l * 2); P.text(g, p.txt, p.x - 4, p.y, p.col, 2); g.globalAlpha = 1; }
+  conf.draw(g); pops.draw(g);
   g.restore();
-  if (a.state !== 'title') P.hud(g, hp, score, a.VW);
+  if (a.state !== 'title') P.hud(g, W, score, hp);
 }
 
-P.game({ id: 'acchiappa', reset, step, draw,
-  key(a, code) { if (code === 'ArrowLeft') eren.tx = eren.x - 30; if (code === 'ArrowRight') eren.tx = eren.x + 30; },
-  cover(cA, cB) { cA.drawImage(DOG.happy[0], 0, 0); cB.drawImage(GIRL[1], 0, 0); } });
+P.game({ id: 'acchiappa', reset, step, draw, hint: 'Trascina il dito per muovere Eren',
+  key(a, code) { if (code === 'ArrowLeft') eren.tx = eren.x - 30; if (code === 'ArrowRight') eren.tx = eren.x + 30; } });
 })();
