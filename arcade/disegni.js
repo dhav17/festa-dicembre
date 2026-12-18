@@ -25,6 +25,8 @@ const LATO = STILE === 'laureata' && document.documentElement.dataset.lato === '
 ['ferma', 'evviva', 'corsa1', 'corsa2', 'lancio'].forEach((p) => {
   LEI[p] = (LATO && p !== 'lancio') ? carica('laureataLato-' + p, 30.62 * K, 52.15 * K) : carica(STILE + '-' + p, misLei[0] * K, misLei[1] * K);
 });
+// due pose in più per il ciclo di corsa di profilo (gambe diverse): corsa1 → passo → volo → passo
+if (LATO) { LEI.passo = carica('laureataLato-passo', 32.62 * K, 52.15 * K); LEI.volo = carica('laureataLato-volo', 32.62 * K, 52.15 * K); }
 ['fermo', 'fermo2', 'corsa1', 'corsa2', 'salto', 'felice', 'felice2'].forEach((p) => {
   EREN[p] = carica('eren-' + p, 28.92 * K, 27.08 * K); ERENL[p] = carica('erenL-' + p, 28.92 * K, 27.08 * K);
 });
@@ -35,7 +37,7 @@ const MIS = {
 };
 for (const [k, [w, r]] of Object.entries(MIS)) O[k] = carica(k, w, +(w * r).toFixed(2));
 // sfondi: misure in pixel delle immagini, li adatta lo schermo (P.cover)
-const SF = { castello: carica('sf-castello', 756, 1344), salone: carica('sf-salone', 756, 1344), cortile: carica('sf-cortile', 756, 1344), viale: carica('sf-viale', 3456, 576) };
+const SF = { castello: carica('sf-castello', 756, 1344), ringhiera: carica('sf-castello-ringhiera', 756, 50), salone: carica('sf-salone', 756, 1344), cortile: carica('sf-cortile', 756, 1344), viale: carica('sf-viale', 3456, 576) };
 
 window.DIS = { LEI, EREN, ERENL, O, SF, STILE };
 })();
