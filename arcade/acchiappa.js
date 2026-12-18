@@ -6,9 +6,12 @@ const P = window.PX, D = P.D;
 let eren, lei, items, hp, score, next, inv, shake, combo;
 const pops = P.pops(), conf = P.confetti();
 const groundY = (a) => a.VH - 40;
-const BALCONE = 70; // altezza del pavimento del balcone
+let BALCONE = 140; // altezza del pavimento del balcone, presa dallo sfondo
+const SCALA_LEI = 0.8; // sul balcone lei è un po' più piccola (è più lontana)
+const balcone = (a) => { const f = P.fit(D.SF.castello, a.VW, a.VH); return Math.round(f.y + f.h * 0.392); };
 
 function reset(a) {
+  BALCONE = balcone(a);
   eren = { x: a.VW / 2 - 18, tx: a.VW / 2 - 18, face: 1, run: 0, happy: 0 };
   lei = { x: a.VW / 2 - 12, tx: a.VW / 2 - 12, throwT: 0 };
   items = []; hp = 3; score = 0; next = 1.2; inv = 0; shake = 0; combo = 0; pops.clear(); conf.clear();
@@ -16,7 +19,7 @@ function reset(a) {
 function throwItem(a) {
   const level = Math.min(1, score / 50), r = Math.random();
   const kind = r < 0.16 + level * 0.16 ? 'ciabatta' : r < 0.55 ? 'osso' : 'palla';
-  items.push({ kind, img: D.O[kind], x: lei.x + 10, y: BALCONE - 30, vx: (Math.random() - 0.5) * (30 + level * 40), vy: -50 - Math.random() * 30, rot: 0, spin: (Math.random() - 0.5) * 8 });
+  items.push({ kind, img: D.O[kind], x: lei.x + 11, y: BALCONE - 36, vx: (Math.random() - 0.5) * (30 + level * 40), vy: -50 - Math.random() * 30, rot: 0, spin: (Math.random() - 0.5) * 8 });
   lei.throwT = 0.3; P.SFX.throw();
   next = Math.max(0.5, 1.3 - level * 0.75) * (0.7 + Math.random() * 0.6);
   lei.tx = 6 + Math.random() * (a.VW - 40);
@@ -40,8 +43,8 @@ function step(a, dt) {
     if (it.x < 0) { it.x = 0; it.vx = Math.abs(it.vx); } if (it.x > a.VW - it.img.w) { it.x = a.VW - it.img.w; it.vx = -Math.abs(it.vx); }
     const cx = it.x + it.img.w / 2, cy = it.y + it.img.h / 2;
     const EW = D.EREN.fermo.w, EH = D.EREN.fermo.h;
-    const mx = eren.face > 0 ? eren.x + EW * 0.82 : eren.x + EW * 0.18, my = gy - EH * 0.55; // bocca di Eren
-    if (a.state === 'play' && !it.done && Math.abs(cx - mx) < 15 && cy > my - 14 && cy < my + 12) {
+    const mx = eren.face > 0 ? eren.x + EW * 0.8 : eren.x + EW * 0.2, my = gy - EH * 0.5; // bocca di Eren
+    if (a.state === 'play' && !it.done && Math.abs(cx - mx) < 14 && cy > my - 14 && cy < my + 12) {
       it.done = true;
       if (it.kind === 'ciabatta') { hp--; combo = 0; inv = 1; shake = 0.3; P.SFX.hurt(); P.vibra(60); pops.add(cx, cy - 6, 'Ahi!', '#ff5a6e'); }
       else {
@@ -62,25 +65,11 @@ function step(a, dt) {
 function draw(a) {
   const g = a.g, gy = groundY(a), W = a.VW;
   g.save(); if (shake > 0) g.translate((Math.random() - 0.5) * 3, 0);
-  P.sky(g, W, a.VH, '#a9cdf2', '#fde8ef');
-  // nuvole
-  g.fillStyle = 'rgba(255,255,255,.9)';
-  for (let i = 0; i < 3; i++) { const x = ((i * 80 + a.t * 6) % (W + 60)) - 40, y = 20 + i * 14; g.beginPath(); g.ellipse(x, y, 16, 6, 0, 0, 7); g.ellipse(x + 10, y - 4, 10, 6, 0, 0, 7); g.fill(); }
-  // castello con balcone, giardino all'italiana e cancellata
-  const casaFine = Math.min(gy - 60, BALCONE + 80);
-  P.put(g, D.SC.castello, 0, BALCONE - 70);
-  for (let x = 0; x < W; x += 20) { g.fillStyle = (x / 20) % 2 ? '#bfe0b2' : '#c9e7bd'; g.fillRect(x, casaFine, 20, gy - casaFine); }
-  g.fillStyle = '#e9dcc8'; g.fillRect(0, casaFine, W, 4);
-  // vialetto di ghiaia con fontana al centro del giardino
-  const midY = (casaFine + gy - 50) / 2;
-  g.fillStyle = '#efe3d0'; g.beginPath(); g.ellipse(W / 2, midY + 20, 50, 12, 0, 0, 7); g.fill(); g.fillRect(W / 2 - 8, casaFine, 16, midY - casaFine + 10);
-  P.put(g, D.SC.fontana, W / 2 - 32, midY - 20);
-  P.put(g, D.SC.giardino, 0, gy - 70);
-  P.put(g, D.LEI[lei.throwT > 0 ? 'lancio' : 'ferma'], lei.x, BALCONE - 40);
-  P.put(g, D.SC.balaustra, 0, BALCONE - 16);
-  // prato all'inglese a strisce
-  for (let x = 0; x < W; x += 20) { g.fillStyle = (x / 20) % 2 ? '#7cc96f' : '#88d17a'; g.fillRect(x, gy - 2, 20, a.VH - gy + 2); }
-  g.fillStyle = 'rgba(63,138,78,.35)'; g.fillRect(0, gy - 2, W, 2);
+  // castello con balcone, giardino e prato (immagine intera)
+  P.cover(g, D.SF.castello, W, a.VH);
+  BALCONE = balcone(a);
+  const L = D.LEI[lei.throwT > 0 ? 'lancio' : 'ferma'];
+  P.put(g, L, lei.x, BALCONE - L.h * SCALA_LEI + 1, false, SCALA_LEI);
   for (const it of items) {
     g.save(); g.translate(it.x + it.img.w / 2, it.y + it.img.h / 2); g.rotate(it.rot); P.put(g, it.img, -it.img.w / 2, -it.img.h / 2); g.restore();
     // ombra che indica dove cade
@@ -89,7 +78,7 @@ function draw(a) {
   if (!(inv > 0 && Math.floor(a.t * 16) % 2)) {
     const set = eren.face < 0 ? D.ERENL : D.EREN, moving = a.state === 'play' && Math.abs(eren.tx - eren.x) > 2;
     const pose = eren.happy > 0 ? (Math.floor(a.t * 8) % 2 ? 'felice' : 'felice2') : moving ? (Math.floor(eren.run * 10) % 2 ? 'corsa1' : 'corsa2') : (Math.floor(a.t * 2) % 2 ? 'fermo' : 'fermo2');
-    P.put(g, set[pose], eren.x, gy - set[pose].h + 4, eren.face < 0);
+    P.put(g, set[pose], eren.x, gy - set[pose].h + 3);
   }
   conf.draw(g); pops.draw(g);
   g.restore();

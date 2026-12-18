@@ -8,7 +8,7 @@ const LANCI = 5, G = 140;
 let eren, cap, left, score, wait, aimV, result, cheer;
 const pops = P.pops(), conf = P.confetti();
 const groundY = (a) => a.VH - 44;
-const launchPoint = (a) => ({ x: 30, y: groundY(a) - 36 });
+const launchPoint = (a) => ({ x: 24, y: groundY(a) - D.LEI.ferma.h - 10 });
 const EW = () => D.EREN.fermo.w;
 
 function newTarget(a) { eren.x = 80 + Math.random() * (a.VW - 80 - EW()); eren.tx = eren.x; eren.face = -1; }
@@ -24,7 +24,7 @@ function landing(a, v) {
   const t = (v.vy + Math.sqrt(v.vy * v.vy + 2 * G * (gy - p.y))) / G;
   return p.x + v.vx * t;
 }
-const mouth = () => (eren.face > 0 ? eren.x + EW() * 0.82 : eren.x + EW() * 0.18);
+const mouth = () => (eren.face > 0 ? eren.x + EW() * 0.8 : eren.x + EW() * 0.2);
 
 function step(a, dt) {
   const gy = groundY(a);
@@ -67,15 +67,8 @@ function step(a, dt) {
 
 function draw(a) {
   const g = a.g, gy = groundY(a), p = launchPoint(a), W = a.VW;
-  P.sky(g, W, a.VH, '#8ec5ee', '#ffe6c4');
-  g.fillStyle = 'rgba(255,255,255,.9)';
-  for (let i = 0; i < 3; i++) { const x = ((i * 90 + a.t * 5) % (W + 60)) - 40, y = 60 + i * 26; g.beginPath(); g.ellipse(x, y, 18, 6, 0, 0, 7); g.ellipse(x + 10, y - 5, 11, 7, 0, 0, 7); g.fill(); }
-  // cortile dell'università: facciata con portico, orologio e stendardi, limoni in vaso
-  P.put(g, D.SC.cortile, 0, gy - 188);
-  P.put(g, D.SC.limone, 44, gy - 38); P.put(g, D.SC.limone, W - 26, gy - 38);
-  // ghiaia e prato a scacchi
-  g.fillStyle = '#efe3d0'; g.fillRect(0, gy - 2, W, 6);
-  for (let y = gy + 4, r = 0; y < a.VH; y += 12, r++) for (let x = 0, c = 0; x < W; x += 15, c++) { g.fillStyle = (r + c) % 2 ? '#7cc96f' : '#88d17a'; g.fillRect(x, y, 15, 12); }
+  // cortile dell'università (immagine intera)
+  P.cover(g, D.SF.cortile, W, a.VH);
   // bersaglio: cerchio sotto Eren
   g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(mouth(), gy + 2, 16, 4, 0, 0, 7); g.fill();
   g.fillStyle = 'rgba(255,90,110,.6)'; g.beginPath(); g.ellipse(mouth(), gy + 2, 7, 2, 0, 0, 7); g.fill();
@@ -89,7 +82,7 @@ function draw(a) {
   if (cap) { g.save(); g.translate(cap.x + 9, cap.y + 5); g.rotate(cap.rot); P.put(g, D.O.tocco, -9, -5); g.restore(); }
   const set = eren.face < 0 ? D.ERENL : D.EREN, moving = Math.abs(eren.tx - eren.x) > 1 && !(eren.delay > 0);
   const pose = eren.happy > 0 ? (Math.floor(a.t * 8) % 2 ? 'felice' : 'felice2') : moving ? (Math.floor(eren.run * 10) % 2 ? 'corsa1' : 'corsa2') : (Math.floor(a.t * 2) % 2 ? 'fermo' : 'fermo2');
-  P.put(g, set[pose], eren.x, gy - set[pose].h + 4, eren.face < 0);
+  P.put(g, set[pose], eren.x, gy - set[pose].h + 3);
   if (eren.happy > 0) P.put(g, D.O.tocco, eren.x + EW() / 2 - 9, gy - D.EREN.fermo.h - 4);
   conf.draw(g); pops.draw(g);
   if (a.state !== 'title') {

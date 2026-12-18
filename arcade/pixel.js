@@ -39,6 +39,16 @@ function put(g, cv, x, y, flip = false, scala = 1) {
   if (!flip) { g.drawImage(cv, x, y, w, h); return; }
   g.save(); g.translate(x + w, y); g.scale(-1, 1); g.drawImage(cv, 0, 0, w, h); g.restore();
 }
+// sfondo a tutto schermo: riempie senza deformare, appoggiato in basso. Restituisce dove l'ha messo.
+function fit(im, W, H) {
+  const s = Math.max(W / im.w, H / im.h), w = im.w * s, h = im.h * s;
+  return { x: (W - w) / 2, y: H - h, w, h, s };
+}
+function cover(g, im, W, H) {
+  const f = fit(im, W, H);
+  if (im.pronto) g.drawImage(im, f.x, f.y, f.w, f.h);
+  return f;
+}
 function sky(g, W, H, top, bot) { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 function pill(g, x, y, w, h, col) { const r = h / 2; g.fillStyle = col; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); }
 function label(g, txt, x, y, size, col, align = 'center', stroke = 'rgba(43,35,64,.55)') {
@@ -182,5 +192,5 @@ function game(def) {
   return api;
 }
 
-window.PX = { D, SFX, vibra, game, put, sky, pill, label, hud, pops, confetti, FONT };
+window.PX = { D, SFX, vibra, game, put, fit, cover, sky, pill, label, hud, pops, confetti, FONT };
 })();

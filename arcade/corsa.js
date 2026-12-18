@@ -29,8 +29,8 @@ function step(a, dt) {
     spawnT -= dt;
     if (spawnT <= 0) {
       const r = Math.random();
-      if (r < 0.5) { const n = Math.random() < 0.35 && dist > 60 ? 2 : 1; obs.push({ k: 'libri', x: a.VW + 4, n, w: 20, h: 8 * n }); }
-      else if (r < 0.85) { const air = Math.random() < 0.3 && dist > 40; obs.push({ k: 'sveglia', x: a.VW + 4, w: 16, h: 17, air }); }
+      if (r < 0.5) { const n = Math.random() < 0.35 && dist > 60 ? 2 : 1; obs.push({ k: 'libri', x: a.VW + 4, n, w: D.O['libri' + n].w, h: D.O['libri' + n].h }); }
+      else if (r < 0.85) { const air = Math.random() < 0.3 && dist > 40; obs.push({ k: 'sveglia', x: a.VW + 4, w: D.O.sveglia.w, h: D.O.sveglia.h, air }); }
       else bones.push({ x: a.VW + 4, y: gy - 50 - Math.random() * 30 });
       spawnT = Math.max(0.6, 1.4 - dist / 500) * (0.75 + Math.random() * 0.6);
     }
@@ -49,19 +49,19 @@ function step(a, dt) {
   for (const b of bones) b.x -= mv; bones = bones.filter((b) => b.x > -20 && !b.got);
   if (flagX !== null) {
     flagX -= mv;
-    if (!lei.flag && flagX < lei.x + 14) { lei.flag = true; got += 5; P.SFX.win(); conf.burst(lei.x + 14, lei.y); pops.add(lei.x + 14, lei.y - 8, 'Traguardo! +50', '#fff3a8'); }
+    if (!lei.flag && flagX < lei.x + 14) { lei.flag = true; got += 5; P.SFX.win(); conf.burst(lei.x + 14, lei.y); pops.add(a.VW / 2, lei.y - 8, 'Traguardo! +50', '#fff3a8'); }
     if (flagX < -20) { flagX = null; lei.flag = false; }
   }
   inv = Math.max(0, inv - dt);
   if (a.state === 'play') {
-    const hb = { x: lei.x + 7, y: lei.y + 8, w: 14, h: lei.y + D.LEI.ferma.h - (lei.y + 8) - 2 };
+    const LW = D.LEI.ferma.w, LH = D.LEI.ferma.h, hb = { x: lei.x + LW * 0.3, y: lei.y + LH * 0.12, w: LW * 0.4, h: LH * 0.84 };
     for (const o of obs) {
       const oy = o.k === 'sveglia' && o.air ? gy - o.h - 30 : gy - o.h;
       if (!o.hit && inv <= 0 && hb.x < o.x + o.w - 2 && hb.x + hb.w > o.x + 2 && hb.y < oy + o.h && hb.y + hb.h > oy + 2) {
         o.hit = true; hp--; inv = 1.2; P.SFX.hurt(); P.vibra(60); pops.add(lei.x + 14, lei.y - 4, 'Ahi!', '#ff5a6e');
       }
     }
-    for (const b of bones) if (!b.got && Math.abs(b.x + 9 - (lei.x + 14)) < 14 && Math.abs(b.y + 5 - (lei.y + 18)) < 22) { b.got = true; got++; P.SFX.pick(); pops.add(b.x + 9, b.y, '+10', '#fff3a8'); }
+    for (const b of bones) if (!b.got && Math.abs(b.x + 8 - (lei.x + LW / 2)) < 14 && Math.abs(b.y + 7 - (lei.y + LH * 0.4)) < 24) { b.got = true; got++; P.SFX.pick(); pops.add(b.x + 9, b.y, '+10', '#fff3a8'); }
     if (hp <= 0) { P.SFX.over(); a.end(Math.floor(dist) + got * 10, 'Che corsa!'); }
   }
   pops.step(dt); conf.step(dt);
@@ -69,30 +69,20 @@ function step(a, dt) {
 
 function draw(a) {
   const g = a.g, gy = groundY(a), W = a.VW, off = dist * 8;
-  P.sky(g, W, a.VH, '#8ec5ee', '#ffe6c4');
-  // sole con alone e nuvole
-  const sg = g.createRadialGradient(W - 34, 70, 4, W - 34, 70, 40); sg.addColorStop(0, 'rgba(255,240,180,.9)'); sg.addColorStop(1, 'rgba(255,240,180,0)');
-  g.fillStyle = sg; g.fillRect(W - 80, 24, 92, 92);
-  g.fillStyle = '#ffe08a'; g.beginPath(); g.arc(W - 34, 70, 13, 0, 7); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.95)';
-  for (let i = 0; i < 4; i++) { const x = ((i * 70 - off * 0.08) % 280 + 280) % 280 - 50, y = 50 + i * 22; g.beginPath(); g.ellipse(x, y, 18, 6, 0, 0, 7); g.ellipse(x + 10, y - 5, 11, 7, 0, 0, 7); g.fill(); }
-  // città lontana con cupola e campanili, poi l'ateneo (il traguardo) e il viale alberato
-  const cyT = gy - 112;
-  for (let x = -((off * 0.08) % 360); x < W; x += 360) P.put(g, D.SC.citta, x, cyT);
-  g.fillStyle = '#c9d9e6'; g.fillRect(0, cyT + 99, W, gy - cyT - 99);
-  const ux = ((W + 60 - (off * 0.05) % (W + 260)) + W + 260) % (W + 260) - 120;
-  P.put(g, D.SC.ateneo, ux, gy - 106);
-  for (let x = -((off * 0.45) % 240); x < W; x += 240) P.put(g, D.SC.viale, x, gy - 58);
-  // marciapiede e strada in porfido
-  g.fillStyle = '#efe3d0'; g.fillRect(0, gy - 1, W, 3);
-  for (let x = -(off % 60); x < W; x += 60) P.put(g, D.SC.selciato, x, gy + 2);
-  g.fillStyle = '#efe3d0'; g.fillRect(0, gy + 26, W, 3);
-  // prato con fiori sotto la strada
-  g.fillStyle = '#7cc96f'; g.fillRect(0, gy + 29, W, a.VH);
-  for (let i = 0; i < 18; i++) { const x = ((i * 37 - off * 1.2) % (W + 20) + W + 20) % (W + 20) - 10, y = gy + 36 + (i * 23) % Math.max(10, a.VH - gy - 44); g.fillStyle = ['#ff5a6e', '#f4c64f', '#fff', '#f59ac0'][i % 4]; g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); g.fillStyle = '#5fb36a'; g.fillRect(x - 0.5, y + 2, 1, 3); }
-  if (flagX !== null) P.put(g, D.O.bandiera, flagX, gy - D.O.bandiera.h);
+  // viale dell'università: l'immagine scorre piano, la strada in basso scorre alla velocità della corsa
+  const im = D.SF.viale, Hb = gy / 0.88, sc = Hb / im.h, wD = im.w * sc;
+  if (im.pronto) {
+    for (let x = -((off * 0.35) % wD); x < W; x += wD) g.drawImage(im, x, 0, wD, Hb);
+    const sy = im.h * 0.8, sh = im.h - sy;
+    for (let x = -(off % wD); x < W; x += wD) {
+      g.drawImage(im, 0, sy, im.w, sh - 6, x, Hb * 0.8, wD, (sh - 6) * sc);
+      // la piazza in porfido continua sotto l'immagine
+      for (let y = Hb * 0.8 + (sh - 6) * sc - 1; y < a.VH; y += im.h * 0.12 * sc - 1) g.drawImage(im, 0, im.h * 0.85, im.w, im.h * 0.12, x, y, wD, im.h * 0.12 * sc);
+    }
+  } else { g.fillStyle = '#e9d6b4'; g.fillRect(0, 0, W, a.VH); }
+  if (flagX !== null) P.put(g, D.O.bandiera, flagX, gy - D.O.bandiera.h + 2);
   for (const o of obs) {
-    if (o.k === 'libri') for (let i = 0; i < o.n; i++) P.put(g, D.O['libro' + (1 + (i + o.n) % 3)], o.x, gy - 8 - i * 8);
+    if (o.k === 'libri') P.put(g, D.O['libri' + o.n], o.x, gy - o.h + 1);
     else P.put(g, D.O.sveglia, o.x, (o.air ? gy - o.h - 30 : gy - o.h) + Math.sin(a.t * 30) * 0.4);
   }
   for (const b of bones) P.put(g, D.O.osso, b.x, b.y + Math.sin(a.t * 5 + b.x) * 1.5);

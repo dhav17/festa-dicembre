@@ -59,8 +59,9 @@ function dogSet(swap){
   d.atk=[dog({bob:0,lf:1,ln:1,band:1,atk:1,swap})];
   return d;
 }
-// Il cane non ha l'occhio destro: guardando a destra si vede il lato sinistro (occhio sano)
-const DOG={r:dogSet(true),l:dogSet(false)};
+// Eren è cieco dall'occhio destro. Guardando a destra mostra il lato destro: occhio vicino chiuso.
+// Guardando a sinistra (sprite girato) mostra il lato sinistro: occhio vicino sano.
+const DOG={r:dogSet(false),l:dogSet(true)};
 
 // ---------- principessa (20x30)
 function princess(cheer){return sprite(20,30,s=>{
